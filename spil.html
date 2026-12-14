@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="da">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Landejagt</title>
+<meta name="description" content="Seks danske geografispil og en 7-kabale: gæt et land ud fra omridset, varmere eller koldere på en globus, flag felt for felt, farvematch af flag og ruter over landegrænser. Nye opgaver hver dag.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="css/faelles.css">
+<link rel="stylesheet" href="css/landejagt.css">
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="top">
+      <div class="brand">
+        <h1><a href="index.html" aria-label="Landejagt, til forsiden">Lande<span>j</span>agt</a></h1>
+        <p>Seks geografispil og en 7-kabale. Nye opgaver hver dag.</p>
+      </div>
+      <div class="tools" id="tools">
+        <a class="icon-btn" href="index.html">← Alle spil</a>
+        <div class="seg" role="group" aria-label="Spiltilstand">
+          <button id="m-daily" type="button" aria-pressed="true">Dagens</button>
+          <button id="m-free" type="button" aria-pressed="false">Fri leg</button>
+        </div>
+        <button id="stats-btn" class="icon-btn" type="button" aria-expanded="false">Statistik</button>
+      </div>
+    </div>
+    <nav class="games" id="games" role="tablist" aria-label="Vælg spil">
+      <button type="button" role="tab" id="g-shape" data-game="shape" aria-selected="true"><b>Omrids</b><small>Gæt landet ud fra formen</small></button>
+      <button type="button" role="tab" id="g-globe" data-game="globe" aria-selected="false"><b>Globus</b><small>Varmere eller koldere</small></button>
+      <button type="button" role="tab" id="g-flag" data-game="flag" aria-selected="false"><b>Flag</b><small>Afslør flaget felt for felt</small></button>
+      <button type="button" role="tab" id="g-mix" data-game="mix" aria-selected="false"><b>Farvespor</b><small>Farverne der passer</small></button>
+      <button type="button" role="tab" id="g-route" data-game="route" aria-selected="false"><b>Rute</b><small>Forbind to lande</small></button>
+      <button type="button" role="tab" id="g-route2" data-game="route2" aria-selected="false"><b>Omvej</b><small>Rute med dagens regel</small></button>
+    </nav>
+  </header>
+
+<section id="stats" class="stats" hidden></section>
+
+<div class="banner" id="banner" hidden></div>
+
+<div class="meta"><span id="puzzle-no">Nr. –</span><span id="tries"></span></div>
+
+<figure class="stage chart" id="chart">
+  <svg id="shape-svg" role="img" aria-label="Spillets kort"></svg>
+  <div class="scale" id="scale"><span id="scale-label"></span><i id="scale-bar"></i></div>
+  <div class="legend" id="legend" hidden><span>Langt</span><i id="legend-bar"></i><span>Nabo</span></div>
+  <div class="drag-tip" id="drag-tip" hidden>Træk for at dreje</div>
+</figure>
+
+<figure class="stage flagbox" id="flagbox" hidden>
+  <img id="flag-img" alt="Det skjulte flag">
+  <div class="tiles" id="tiles"></div>
+</figure>
+
+<figure class="stage mixbox" id="mixbox" hidden>
+  <canvas id="mix-canvas" width="400" height="300" role="img" aria-label="Det skjulte flag, delvist afsløret"></canvas>
+  <span class="q" id="mix-rev"></span>
+</figure>
+
+<div class="hints" id="hints"></div>
+
+<form id="form" autocomplete="off">
+  <input id="guess" type="text" placeholder="Skriv et land …" aria-label="Dit gæt" aria-autocomplete="list" aria-controls="sugg" role="combobox" aria-expanded="false" spellcheck="false">
+  <button class="go" id="go" type="submit">Gæt</button>
+  <ul class="sugg" id="sugg" role="listbox" hidden></ul>
+</form>
+<div class="below" id="below"><p class="msg" id="msg" aria-live="polite"></p><button class="giveup" id="giveup" type="button" hidden>Giv op</button></div>
+
+<section class="result" id="result" hidden></section>
+
+<div class="keyline" id="keyline" hidden></div>
+<div class="loghead" id="loghead" hidden><span>Dine gæt, nærmest først</span><span id="logcount"></span></div>
+<ol class="log" id="log"></ol>
+
+<footer id="foot"></footer>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/topojson/3.0.2/topojson.min.js"></script>
+<script src="data/geo.js"></script>
+<script src="data/flag.js"></script>
+<script src="js/faelles.js"></script>
+<script src="js/geografi.js"></script>
+<script src="js/spil.js"></script>
+</body>
+</html>

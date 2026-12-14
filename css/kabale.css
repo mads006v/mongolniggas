@@ -1,0 +1,29 @@
+/* 7-kabale */
+.kabale{display:flex;flex-direction:column;gap:10px}
+.kb-head{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+.kb-head h2{margin:0;font-family:var(--f-display);font-stretch:70%;font-weight:800;font-size:32px;line-height:1;text-transform:uppercase}
+.kb-tools{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.kb-info{display:flex;gap:16px;flex-wrap:wrap;font-family:var(--f-mono);font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+.kb-foot{display:flex;flex-direction:column;gap:10px;align-items:flex-start}
+.kb-help{margin:0;font-size:13px;color:var(--muted)}
+.board{position:relative;background:var(--felt);border-radius:var(--r);touch-action:none;user-select:none;-webkit-user-select:none;overflow:hidden;min-height:320px;
+  background-image:radial-gradient(ellipse at 50% 0%,rgba(255,255,255,.08),transparent 70%)}
+.board.noanim .pc{transition:none}
+.pc.down{cursor:default;border:calc(var(--cw)*.05) solid var(--card);
+  background:repeating-linear-gradient(45deg,var(--accent) 0 3px,color-mix(in srgb,var(--accent) 62%,#000) 3px 6px)}
+.pc.down > *{display:none}
+.pc.drag{transition:none;box-shadow:0 10px 24px rgba(0,0,0,.4);cursor:grabbing}
+.pc.nope{animation:nope .25s}
+@keyframes nope{25%{margin-left:-4px}75%{margin-left:4px}}
+.slot{border:2px dashed rgba(255,255,255,.28);display:grid;place-items:center;color:rgba(255,255,255,.35);font-size:calc(var(--cw)*.45)}
+.pc.hint{animation:hint 1s ease-in-out 2}
+.slot.hint{border-color:#ffd54a;color:#ffd54a;animation:hint 1s ease-in-out 2}
+@keyframes hint{0%,100%{box-shadow:0 0 0 3px #ffd54a,0 0 6px 2px rgba(255,213,74,.5)}50%{box-shadow:0 0 0 3px #ffd54a,0 0 18px 6px rgba(255,213,74,.9)}}
+.kb-msg{margin:0;font-size:14px;font-weight:600}
+.kb-msg:empty{display:none}
+.slot.stock{cursor:pointer}
+.kb-win{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:5000;background:var(--panel);color:var(--ink);border-radius:var(--r);padding:20px 22px;
+  box-shadow:0 20px 50px rgba(0,0,0,.4);display:flex;flex-direction:column;gap:10px;align-items:flex-start;width:min(86%,340px)}
+.kb-win h3{margin:0;font-family:var(--f-display);font-stretch:75%;font-weight:800;font-size:28px;line-height:1.05}
+.kb-win p{margin:0;color:var(--muted)}
+@media (prefers-reduced-motion:reduce){.pc{transition:none}}

@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="da">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>7-kabale · Landejagt</title>
+<meta name="description" content="Seks danske geografispil og en 7-kabale: gæt et land ud fra omridset, varmere eller koldere på en globus, flag felt for felt, farvematch af flag og ruter over landegrænser. Nye opgaver hver dag.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="css/faelles.css">
+<link rel="stylesheet" href="css/kabale.css">
+</head>
+<body>
+<div class="wrap is-home">
+  <header>
+    <div class="top">
+      <div class="brand">
+        <h1><a href="index.html" aria-label="Landejagt, til forsiden">Lande<span>j</span>agt</a></h1>
+        <p>Seks geografispil og en 7-kabale. Nye opgaver hver dag.</p>
+      </div>
+    </div>
+  </header>
+
+  <section class="kabale" id="kabale">
+    <div class="kb-head">
+      <h2>7-kabale</h2>
+      <div class="kb-tools">
+        <a class="icon-btn" href="index.html">← Alle spil</a>
+        <div class="seg" role="group" aria-label="Sværhedsgrad">
+          <button id="kb-l1" type="button" aria-pressed="true">Let</button>
+          <button id="kb-l2" type="button" aria-pressed="false">Mellem</button>
+          <button id="kb-l3" type="button" aria-pressed="false">Svær</button>
+        </div>
+        <div class="seg" role="group" aria-label="Kort ad gangen">
+          <button id="kb-d1" type="button" aria-pressed="true">1 kort</button>
+          <button id="kb-d3" type="button" aria-pressed="false">3 kort</button>
+        </div>
+        <button class="icon-btn" id="kb-hint" type="button">Hint</button>
+        <button class="icon-btn" id="kb-undo" type="button">Fortryd</button>
+        <button class="icon-btn" id="kb-new" type="button">Ny kabale</button>
+      </div>
+    </div>
+    <div class="kb-info"><span id="kb-moves">0 træk</span><span id="kb-time">0:00</span><span id="kb-stats"></span></div>
+    <div class="board" id="kb-board" role="application" aria-label="Kabalebord"></div>
+    <div class="kb-foot">
+      <button class="btn primary" id="kb-auto" type="button" hidden>Læg alle kort op</button>
+      <p class="kb-msg" id="kb-msg" aria-live="polite"></p>
+      <p class="kb-help">Klik på et kort for at flytte det til det bedste sted, eller træk det selv. Klik på bunken øverst til venstre for at vende nye kort. Alle spil kan gå op. Vælg om du vender <b>1 kort</b> eller <b>3 kort</b> ad gangen. <b>Let:</b> bunken må vendes om så mange gange du vil. <b>Mellem:</b> bunken må vendes om to gange. <b>Svær:</b> bunken må kun vendes om én gang.</p>
+    </div>
+  </section>
+</div>
+
+<script src="js/faelles.js"></script>
+<script src="js/kabale.js"></script>
+</body>
+</html>
