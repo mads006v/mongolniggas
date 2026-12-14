@@ -362,6 +362,10 @@ a.icon-btn{color:inherit;text-decoration:none}
           <button id="kb-l2" type="button" aria-pressed="false">Mellem</button>
           <button id="kb-l3" type="button" aria-pressed="false">Svær</button>
         </div>
+        <div class="seg" role="group" aria-label="Kort ad gangen">
+          <button id="kb-d1" type="button" aria-pressed="true">1 kort</button>
+          <button id="kb-d3" type="button" aria-pressed="false">3 kort</button>
+        </div>
         <button class="icon-btn" id="kb-hint" type="button">Hint</button>
         <button class="icon-btn" id="kb-undo" type="button">Fortryd</button>
         <button class="icon-btn" id="kb-new" type="button">Ny kabale</button>
@@ -372,7 +376,7 @@ a.icon-btn{color:inherit;text-decoration:none}
     <div class="kb-foot">
       <button class="btn primary" id="kb-auto" type="button" hidden>Læg alle kort op</button>
       <p class="kb-msg" id="kb-msg" aria-live="polite"></p>
-      <p class="kb-help">Klik på et kort for at flytte det til det bedste sted, eller træk det selv. Klik på bunken øverst til venstre for at vende nye kort. Alle spil kan gå op. <b>Let:</b> vend ét kort ad gangen. <b>Mellem:</b> vend tre kort ad gangen. <b>Svær:</b> vend tre kort ad gangen, og bunken må kun vendes om to gange.</p>
+      <p class="kb-help">Klik på et kort for at flytte det til det bedste sted, eller træk det selv. Klik på bunken øverst til venstre for at vende nye kort. Alle spil kan gå op. Vælg om du vender <b>1 kort</b> eller <b>3 kort</b> ad gangen. <b>Let:</b> bunken må vendes om så mange gange du vil. <b>Mellem:</b> bunken må vendes om to gange. <b>Svær:</b> bunken må kun vendes om én gang.</p>
     </div>
   </section>
 
@@ -1168,24 +1172,33 @@ const Kab = (() => {
   let st = null, hist = [], M = null, posOf = new Map(), drag = null, clock = null, autoRun = null;
   if (!store.kabale) store.kabale = {draw:1, played:0, won:0, best:null, bestMoves:null};
   const K = store.kabale;
-  if (K.level == null) K.level = K.draw === 3 ? 2 : 1;
-  if (!K.lv) K.lv = {1:{played:0, won:0, best:null}, 2:{played:0, won:0, best:null}, 3:{played:0, won:0, best:null}};
+  // Tidligere var antal kort en del af sværhedsgraden: 1 = Let (1 kort), 2 = Mellem (3 kort), 3 = Svær (3 kort, 2 omvendinger).
+  // Nu vælges antal kort for sig. De gamle niveauer svarer præcis til Let/1 kort, Let/3 kort og Mellem/3 kort.
+  const OLD = {1:[1, 1], 2:[1, 3], 3:[2, 3]};
+  if (!K.stats){
+    const [l, d] = OLD[K.level] || (K.draw === 3 ? OLD[2] : OLD[1]);
+    K.level = l; K.draw = d; K.stats = {};
+    if (K.lv) for (const o of [1, 2, 3]) if (K.lv[o]) K.stats[OLD[o].join('-')] = K.lv[o];
+    delete K.lv;
+  }
   const fmtT = ms => { const s = Math.floor(ms/1000); return `${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`; };
   let hintTimer = null;
-  const LV = {1:{name:'Let', draw:1, redeals:-1}, 2:{name:'Mellem', draw:3, redeals:-1}, 3:{name:'Svær', draw:3, redeals:2}};
-  const lvOf = s => LV[s.level] || LV[1];
+  const LV = {1:{name:'Let', redeals:-1}, 2:{name:'Mellem', redeals:2}, 3:{name:'Svær', redeals:1}};
+  const lvOf = s => ({...(LV[s.level] || LV[1]), draw: s.draw === 3 ? 3 : 1});
+  const modeName = s => `${lvOf(s).name}, ${lvOf(s).draw} kort`;
+  const statsOf = s => K.stats[`${s.level}-${s.draw}`] || (K.stats[`${s.level}-${s.draw}`] = {played:0, won:0, best:null});
   const isRed = c => c.s === 1 || c.s === 2;
   const fCan = (s, c) => s.found[c.s].length === c.r - 1;
   const tCan = (s, c, j) => { const p = s.tab[j], t = p[p.length-1]; return !t ? c.r === 13 : t.up && isRed(t) !== isRed(c) && t.r === c.r + 1; };
   const pileS = (s, loc) => loc.pile === 'tab' ? s.tab[loc.col] : loc.pile === 'found' ? s.found[loc.col] : s[loc.pile];
   const canRedeal = s => { const L = lvOf(s); return L.redeals < 0 || (s.passes || 0) < L.redeals; };
 
-  function deal(level){
+  function deal(level, draw){
     const deck = []; for (let s = 0; s < 4; s++) for (let r = 1; r <= 13; r++) deck.push({id:s*13+r, s, r, up:false});
     for (let i = deck.length-1; i > 0; i--){ const j = Math.floor(Math.random()*(i+1)); [deck[i], deck[j]] = [deck[j], deck[i]]; }
     const tab = [[],[],[],[],[],[],[]]; let k = 0;
     for (let i = 0; i < 7; i++) for (let j = i; j < 7; j++){ const c = deck[k++]; c.up = j === i; tab[j].push(c); }
-    return {stock: deck.slice(k), waste:[], found:[[],[],[],[]], tab, moves:0, elapsed:0, won:false, counted:false, level, passes:0, hints:0};
+    return {stock: deck.slice(k), waste:[], found:[[],[],[],[]], tab, moves:0, elapsed:0, won:false, counted:false, level, draw, passes:0, hints:0};
   }
   // Vend kort fra bunken (eller vend bunken om). Returnerer false, hvis det ikke kan lade sig gøre.
   function drawS(s){
@@ -1277,9 +1290,9 @@ const Kab = (() => {
     return false;
   }
   // Giv kun spil, som er spillet igennem og kan gå op
-  function dealFor(level){
-    for (let t = 0; t < 3000; t++){ const s = deal(level); if (solves(s)) return s; }
-    return deal(level);
+  function dealFor(level, draw){
+    for (let t = 0; t < 3000; t++){ const s = deal(level, draw); if (solves(s)) return s; }
+    return deal(level, draw);
   }
 
   function persist(){ store.kabaleGame = st; save(); }
@@ -1336,19 +1349,20 @@ const Kab = (() => {
     for (let s = 0; s < 4; s++) slots[2+s].style.transform = `translate(${colX(3+s)}px,${M.pad}px)`;
     for (let j = 0; j < 7; j++) slots[6+j].style.transform = `translate(${colX(j)}px,${M.y0}px)`;
     board.style.height = (maxY + M.pad) + 'px';
-    const L = lvOf(st), ls = K.lv[st.level];
+    const L = lvOf(st), ls = statsOf(st), mn = modeName(st);
     $('kb-moves').textContent = `${st.moves} træk` + (st.hints ? ` · ${st.hints} hint${st.hints > 1 ? 's' : ''}` : '') + (L.redeals >= 0 ? ` · ${Math.max(0, L.redeals - (st.passes || 0))} vendinger tilbage` : '');
     $('kb-time').textContent = fmtT(st.elapsed);
-    $('kb-stats').textContent = ls.played ? `${L.name}: vundet ${ls.won} af ${ls.played}` + (ls.best ? ` · bedste tid ${fmtT(ls.best)}` : '') : '';
+    $('kb-stats').textContent = ls.played ? `${mn}: vundet ${ls.won} af ${ls.played}` + (ls.best ? ` · bedste tid ${fmtT(ls.best)}` : '') : '';
     $('kb-undo').disabled = !hist.length;
     const canAuto = !st.won && !st.stock.length && !st.waste.length && st.tab.every(p => p.every(c => c.up));
     $('kb-auto').hidden = !canAuto || !!autoRun;
     for (const l of [1, 2, 3]) $('kb-l' + l).setAttribute('aria-pressed', String(st.level === l));
+    for (const d of [1, 3]) $('kb-d' + d).setAttribute('aria-pressed', String(L.draw === d));
     $('kb-hint').disabled = st.won || !!autoRun;
     const w = $('kb-win'); w.hidden = !st.won; w.style.zIndex = 5000;
     if (st.won && !w.childElementCount){
       const h = document.createElement('h3'); h.textContent = 'Kabalen gik op!';
-      const p = document.createElement('p'); p.textContent = `${L.name}: ${st.moves} træk på ${fmtT(st.elapsed)}` + (st.hints ? ` med ${st.hints} hint${st.hints > 1 ? 's' : ''}.` : '.') + (ls.best === st.elapsed ? ' Ny bedste tid.' : '');
+      const p = document.createElement('p'); p.textContent = `${mn}: ${st.moves} træk på ${fmtT(st.elapsed)}` + (st.hints ? ` med ${st.hints} hint${st.hints > 1 ? 's' : ''}.` : '.') + (ls.best === st.elapsed ? ' Ny bedste tid.' : '');
       const b = document.createElement('button'); b.className = 'btn primary'; b.type = 'button'; b.textContent = 'Ny kabale'; b.onclick = () => newGame();
       w.append(h, p, b);
     }
@@ -1377,7 +1391,7 @@ const Kab = (() => {
   }
   function afterMove(){
     st.moves++; clearHint();
-    const ls = K.lv[st.level];
+    const ls = statsOf(st);
     if (!st.counted){ st.counted = true; K.played++; ls.played++; }
     if (st.found.every(p => p.length === 13)){
       st.won = true; K.won++; ls.won++;
@@ -1394,7 +1408,7 @@ const Kab = (() => {
   function drawCards(){
     if (st.won) return;
     if (!st.stock.length && !st.waste.length) return;
-    if (!st.stock.length && !canRedeal(st)){ clearHint(); $('kb-msg').textContent = 'Bunken må ikke vendes om flere gange på Svær.'; return; }
+    if (!st.stock.length && !canRedeal(st)){ clearHint(); $('kb-msg').textContent = `Bunken må ikke vendes om flere gange på ${lvOf(st).name}.`; return; }
     snap(); drawS(st); afterMove();
   }
 
@@ -1485,32 +1499,34 @@ const Kab = (() => {
   }
   function newGame(){
     if (autoRun){ clearInterval(autoRun); autoRun = null; }
-    st = dealFor(K.level); hist = []; clearHint(); persist(); build(); layout();
+    st = dealFor(K.level, K.draw); hist = []; clearHint(); persist(); build(); layout();
   }
-  function setLevel(l){
-    if (st && st.level === l) return;
-    if (st && st.moves > 0 && !st.won && !confirm(`Start en ny kabale på ${LV[l].name}? Det spil, du er i gang med, bliver ikke gemt.`)) return;
-    K.level = l; save(); newGame();
+  function setMode(l, d){
+    if (st && st.level === l && lvOf(st).draw === d) return;
+    if (st && st.moves > 0 && !st.won && !confirm(`Start en ny kabale på ${modeName({level:l, draw:d})}? Det spil, du er i gang med, bliver ikke gemt.`)) return;
+    K.level = l; K.draw = d; save(); newGame();
   }
   $('kb-new').onclick = () => newGame();
   $('kb-undo').onclick = () => {
     if (!hist.length || autoRun) return;
     const wasWon = st.won, hints = st.hints || 0; st = JSON.parse(hist.pop()); st.hints = hints;
-    if (wasWon && !st.won){ K.won = Math.max(0, K.won-1); K.lv[st.level].won = Math.max(0, K.lv[st.level].won-1); }
+    if (wasWon && !st.won){ K.won = Math.max(0, K.won-1); const ls = statsOf(st); ls.won = Math.max(0, ls.won-1); }
     clearHint(); persist(); render();
   };
   $('kb-auto').onclick = () => autoFinish();
   $('kb-hint').onclick = () => showHint();
-  for (const l of [1, 2, 3]) $('kb-l' + l).onclick = () => setLevel(l);
+  for (const l of [1, 2, 3]) $('kb-l' + l).onclick = () => setMode(l, st ? lvOf(st).draw : K.draw);
+  for (const d of [1, 3]) $('kb-d' + d).onclick = () => setMode(st ? st.level : K.level, d);
 
   function open(){
     if (!st){
       const g = store.kabaleGame;
       if (g && g.tab && g.tab.length === 7 && !g.won){
         st = g;
-        if (!LV[st.level]) st.level = K.draw === 3 ? 2 : 1;
+        if (st.draw == null){ const [l, d] = OLD[st.level] || OLD[1]; st.level = l; st.draw = d; }
+        if (!LV[st.level]) st.level = 1;
         if (st.passes == null) st.passes = 0;
-      } else st = dealFor(K.level);
+      } else st = dealFor(K.level, K.draw);
       hist = [];
       build();
     }
@@ -1520,7 +1536,7 @@ const Kab = (() => {
   function status(){
     const g = store.kabaleGame, going = g && g.moves > 0 && !g.won;
     const txt = K.played ? `Vundet ${K.won} af ${K.played}` + (K.best ? ` · bedste ${fmtT(K.best)}` : '') : 'Ikke spillet endnu';
-    return {cls: going ? 'going' : K.won ? 'done' : '', txt: going ? `I gang · ${(LV[g.level] || LV[1]).name} · ${g.moves} træk` : txt, play: going ? 'Fortsæt' : 'Spil'};
+    return {cls: going ? 'going' : K.won ? 'done' : '', txt: going ? `I gang · ${g.draw == null ? (LV[g.level] || LV[1]).name : modeName(g)} · ${g.moves} træk` : txt, play: going ? 'Fortsæt' : 'Spil'};
   }
   return {open, layout, status};
 })();
