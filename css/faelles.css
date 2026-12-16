@@ -55,3 +55,15 @@ a.icon-btn{color:inherit;text-decoration:none}
 .pc .c2{top:auto;left:auto;bottom:5%;right:8%;transform:rotate(180deg)}
 .pc .big{position:absolute;inset:0;display:grid;place-items:center;font-size:calc(var(--cw)*.62);line-height:1}
 .pc .big.face{font-family:var(--f-display);font-stretch:70%;font-weight:800;font-size:calc(var(--cw)*.55)}
+
+/* Ordjagt-felter (bruges af ordjagt.html og forsidens smagsprøve). Faste farver, så hvid tekst kan læses i både lyst og mørkt tema. */
+:root{--oj-hit:#24845a;--oj-near:#b8860b;--oj-miss:#76878a}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--oj-miss:#3a4c51}}
+:root[data-theme="dark"]{--oj-miss:#3a4c51}
+.oj-t{display:grid;place-items:center;aspect-ratio:1;border:2px solid var(--line);border-radius:6px;background:var(--panel);color:var(--ink);
+  font-family:var(--f-display);font-style:normal;font-weight:800;font-stretch:85%;text-transform:uppercase;line-height:1}
+.oj-t.filled{border-color:var(--muted)}
+.oj-t.correct{--c:var(--oj-hit)}
+.oj-t.present{--c:var(--oj-near)}
+.oj-t.absent{--c:var(--oj-miss)}
+.oj-t.correct,.oj-t.present,.oj-t.absent{background:var(--c);border-color:var(--c);color:#fff}

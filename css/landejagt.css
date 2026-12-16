@@ -171,3 +171,6 @@ footer{color:var(--muted);font-size:12px;text-align:center;text-wrap:balance}
 .status.going .dot{background:var(--accent)}
 .status.lost .dot{background:var(--muted)}
 .status .play{font-family:var(--f-display);font-stretch:85%;font-weight:800;text-transform:uppercase;letter-spacing:.04em;color:var(--accent);white-space:nowrap}
+.ordpv{display:grid;place-items:center;background-image:radial-gradient(circle,var(--line) 1px,transparent 1.2px);background-size:22px 22px;background-position:11px 11px}
+.oj-mini{display:grid;grid-template-columns:repeat(5,34px);gap:5px}
+.oj-mini .oj-t{font-size:19px;border-radius:5px}

@@ -4,11 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Landejagt</title>
-<meta name="description" content="Seks danske geografispil og en 7-kabale: gæt et land ud fra omridset, varmere eller koldere på en globus, flag felt for felt, farvematch af flag og ruter over landegrænser. Nye opgaver hver dag.">
+<meta name="description" content="Seks danske geografispil, et dansk ordspil og en 7-kabale: gæt et land ud fra omridset, varmere eller koldere på en globus, flag felt for felt, farvematch af flag og ruter over landegrænser. Nye opgaver hver dag.">
 <script>
 // Gamle adresser fra dengang alt lå på én side (#kabale, #omrids osv.) sendes videre til den nye side.
 (function(){ var h = location.hash.slice(1);
   if (h === 'kabale') location.replace('kabale.html');
+  else if (h === 'ordjagt' || h === 'wordle') location.replace('ordjagt.html');
   else if (/^(omrids|globus|flag|farvespor|rute|omvej)$/.test(h)) location.replace('spil.html#' + h); })();
 </script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -23,7 +24,7 @@
     <div class="top">
       <div class="brand">
         <h1><a href="index.html" aria-label="Landejagt, til forsiden">Lande<span>j</span>agt</a></h1>
-        <p>Seks geografispil og en 7-kabale. Nye opgaver hver dag.</p>
+        <p>Seks geografispil, et ordspil og en 7-kabale. Nye opgaver hver dag.</p>
       </div>
     </div>
   </header>
@@ -79,6 +80,14 @@
           <div class="status" id="st-route2"></div>
         </div>
       </a>
+      <a class="card wide" href="ordjagt.html">
+        <div class="pv ordpv" id="pv-ord" aria-hidden="true"></div>
+        <div class="body">
+          <h2>Ordjagt</h2>
+          <p>Dansk ordleg: Gæt dagens ord på fem bogstaver i seks forsøg. Grøn betyder rigtig plads, gul betyder at bogstavet er med et andet sted. Æ, Ø og Å er selvfølgelig med.</p>
+          <div class="status" id="st-ord"></div>
+        </div>
+      </a>
       <a class="card wide" href="kabale.html">
         <div class="pv feltpv" id="pv-kabale" aria-hidden="true"></div>
         <div class="body">
@@ -98,6 +107,7 @@
 <script src="js/faelles.js"></script>
 <script src="js/geografi.js"></script>
 <script src="js/kabale.js"></script>
+<script src="js/ord.js"></script>
 <script src="js/forside.js"></script>
 </body>
 </html>

@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="da">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Ordjagt · Landejagt</title>
+<meta name="description" content="Ordjagt: dansk ordleg med fem bogstaver. Gæt dagens ord i seks forsøg. Farverne viser, hvilke bogstaver der sidder rigtigt. Nyt ord hver dag.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="css/faelles.css">
+<link rel="stylesheet" href="css/landejagt.css">
+<link rel="stylesheet" href="css/ord.css">
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="top">
+      <div class="brand">
+        <h1><a href="index.html" aria-label="Landejagt, til forsiden">Lande<span>j</span>agt</a></h1>
+        <p>Seks geografispil, et ordspil og en 7-kabale. Nye opgaver hver dag.</p>
+      </div>
+    </div>
+  </header>
+
+  <section class="ordjagt">
+    <div class="oj-head">
+      <h2>Ordjagt</h2>
+      <div class="tools">
+        <a class="icon-btn" href="index.html">← Alle spil</a>
+        <div class="seg" role="group" aria-label="Spiltilstand">
+          <button id="m-daily" type="button" aria-pressed="true">Dagens</button>
+          <button id="m-free" type="button" aria-pressed="false">Fri leg</button>
+        </div>
+        <button id="stats-btn" class="icon-btn" type="button" aria-expanded="false">Statistik</button>
+      </div>
+    </div>
+
+    <section id="stats" class="stats" hidden></section>
+
+    <div class="meta"><span id="oj-no">Nr. –</span><span id="oj-tries"></span></div>
+    <div class="oj-board">
+      <div class="oj-grid" id="oj-grid" aria-label="Dine gæt"></div>
+      <p class="oj-msg" id="oj-msg" role="status" aria-live="polite"></p>
+    </div>
+
+    <section class="result" id="result" hidden></section>
+
+    <div class="kbd" id="oj-kbd" aria-label="Tastatur"></div>
+
+    <p class="oj-help"><span>Gæt ordet på fem bogstaver. Du har seks forsøg, og hvert gæt skal være et rigtigt dansk ord, gerne bøjet (fx <i>huset</i> eller <i>løber</i>).</span>
+      <span class="oj-key"><i class="oj-t s correct" aria-hidden="true">K</i> Rigtigt bogstav på rette plads</span>
+      <span class="oj-key"><i class="oj-t s present" aria-hidden="true">A</i> Bogstavet er med, men et andet sted</span>
+      <span class="oj-key"><i class="oj-t s absent" aria-hidden="true">G</i> Bogstavet er ikke i ordet</span>
+    </p>
+  </section>
+</div>
+
+<script src="data/ord.js"></script>
+<script src="js/faelles.js"></script>
+<script src="js/ord.js"></script>
+</body>
+</html>

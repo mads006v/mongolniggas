@@ -23,7 +23,8 @@ function renderHome(){
     const play = document.createElement('span'); play.className = 'play'; play.textContent = s.play + ' →';
     el.append(left, play);
   }
-  { const s = Kabale.status(), el = $('st-kabale'); el.className = 'status ' + s.cls; el.innerHTML = '';
+  for (const [id, s] of [['st-ord', Ordjagt.status()], ['st-kabale', Kabale.status()]]){
+    const el = $(id); el.className = 'status ' + s.cls; el.innerHTML = '';
     const left = document.createElement('span'), dot = document.createElement('i'), tx = document.createElement('span');
     dot.className = 'dot'; tx.textContent = s.txt; left.append(dot, tx);
     const play = document.createElement('span'); play.className = 'play'; play.textContent = s.play + ' →'; el.append(left, play); }
@@ -58,6 +59,7 @@ function drawPreviews(){
     routeMap($('pv-route2'), 400, 300, rule.x, rule.x, [], {rule, labels:false, extra: around});
   } else routeMap($('pv-route2'), 400, 300, 'NO', 'GR', ['SE','RU','UA'], {rule:{type:'coast'}, labels:false});
   $('pv-rule').textContent = 'I dag: ' + ruleLower(rule || {type:'coast'});
+  drawOrdPreview();
   drawKabalePreview();
 }
 async function drawMixPreview(){
@@ -66,6 +68,17 @@ async function drawMixPreview(){
     matchMask(t, await pixels('IT'), mask);
     paintMask($('pv-mix').getContext('2d'), t, mask);
   } catch(e){}
+}
+function drawOrdPreview(){
+  // Tre gæt frem mod HYGGE
+  const pv = $('pv-ord'), g = document.createElement('div'); g.className = 'oj-mini'; pv.innerHTML = '';
+  [['skole','aaaac'], ['gryde','papac'], ['hygge','ccccc'], ['','']].forEach(([w, m]) => {
+    for (let i = 0; i < 5; i++){
+      const t = document.createElement('i'); t.textContent = w[i] || '';
+      t.className = 'oj-t' + (m ? ' ' + {a:'absent', p:'present', c:'correct'}[m[i]] : ''); g.append(t);
+    }
+  });
+  pv.append(g);
 }
 function drawKabalePreview(){
   const pv = $('pv-kabale'); pv.innerHTML = ''; pv.style.setProperty('--cw', '74px');
