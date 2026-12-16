@@ -184,7 +184,7 @@ const Ordjagt = (() => {
     box.append(h, p, look, act);
   }
   function shareText(){
-    const E = {correct:'🟩', present:'🟨', absent:'⬜'}, won = isWon(game);
+    const E = {correct:'🟩', present:'🟨', absent:'🟥'}, won = isWon(game);
     const tag = game.mode === 'daily' ? '#' + (game.day+1) : '(fri leg)';
     return [`Landejagt · Ordjagt ${tag} ${won ? game.guesses.length : 'X'}/${ROWS}`,
       ...game.guesses.map(w => score(w, game.answer).map(s => E[s]).join(''))].join('\n');
